@@ -68,6 +68,72 @@ compartir actividad con amigos.
 5. **Reseñas** — lista con puntuaciones y texto
 6. **Estadísticas** — gráficos por género y media de notas
 
-### Estado del proyecto
+## Estado del proyecto
 
-Ver [TODO.md](TODO.md) para las tareas pendientes.
+| Bloque | Estado | Documento / carpeta |
+|--------|:------:|---------------------|
+| Requisitos | ✅ Borrador | [`docs/01_requisitos.md`](docs/01_requisitos.md) |
+| Diagrama E/R | ✅ Borrador | [`docs/02_diseno_er.md`](docs/02_diseno_er.md) |
+| Modelo relacional + diccionario | ✅ Borrador | [`docs/03_modelo_relacional.md`](docs/03_modelo_relacional.md) |
+| Scripts `01`, `02`, `03` | ✅ Probados en MariaDB 10.11 | [`sql/`](sql/) · [`docs/04_scripts_sql.md`](docs/04_scripts_sql.md) |
+| Despliegue (`compose.yml`, usuario del sistema) | ⬜ Pendiente | `deploy/` |
+| Mocks de pantallas _(opcional)_ | ⬜ Pendiente | `mocks/` |
+| Consultas `04_consultas.sql` + flujo de alta _(opcional)_ | ⬜ Pendiente | `sql/` |
+| Contenedor web Apache _(opcional)_ | ⬜ Pendiente | `deploy/web/` |
+| Trabajo escrito (PDF) | ⬜ Pendiente | — |
+| Prezi + defensa | ⬜ Pendiente | — |
+| Partes individuales | ⬜ Pendiente | — |
+
+## Estructura del repositorio
+
+```text
+bookshelf/
+├── README.md
+├── docs/
+│   ├── 00_uso_de_ia.md          # registro de uso de IA (obligatorio declararlo)
+│   ├── 01_requisitos.md
+│   ├── 02_diseno_er.md
+│   ├── 03_modelo_relacional.md
+│   └── 04_scripts_sql.md
+├── sql/
+│   ├── 01_crear.sql             # DDL
+│   ├── 02_usuarios.sql          # DCL
+│   └── 03_datos.sql             # datos de prueba
+├── deploy/                      # (pendiente) compose.yml, Dockerfile, .env.example
+└── mocks/                       # (pendiente, opcional)
+```
+
+## Modelo en una línea
+
+13 tablas: `usuario`, `autor`, `genero`, `libro`, `libro_autor`\*, `libro_genero`, `ejemplar`, `lectura`\*, `resena`, `reto`, `usuario_reto`\*, `amistad`\*, `wishlist`\*
+(\* = M:N con atributos propios).
+
+## Probar la base de datos
+
+```bash
+mariadb -u root -p < sql/01_crear.sql
+mariadb -u root -p < sql/02_usuarios.sql
+mariadb -u root -p < sql/03_datos.sql
+```
+
+## Normas de trabajo en equipo
+
+**Ramas:** `main` solo contiene lo revisado. Cada tarea en su rama (`feat/modelo-er`, `feat/compose`, `docs/requisitos`) y *Pull Request* revisado por **otro** miembro del grupo. Así todos conocen todas las partes (en la defensa se pregunta a cualquiera de cualquier cosa).
+
+**Commits:** mensajes en imperativo y con prefijo: `feat:`, `fix:`, `docs:`, `sql:`, `deploy:`.
+
+**Secretos:** el repositorio es público. **Nunca** se suben contraseñas reales: se usa `.env` (en `.gitignore`) y un `.env.example` con valores de ejemplo.
+
+**Trello (columnas sugeridas):** Backlog · En curso · En revisión · Hecho. Etiquetas por bloque: `BD`, `SI`, `Opcional`, `Escrito`, `Prezi`. Cada tarjeta lleva responsable y *revisor*.
+
+**Reparto y conocimiento:** apuntad en Trello quién hace qué desde el principio; la parte individual pide honestidad sobre el reparto.
+
+## Uso de IA
+
+Declarado en [`docs/00_uso_de_ia.md`](docs/00_uso_de_ia.md). **La presentación de Prezi no se genera con IA.**
+
+## Seguridad
+
+- `bookshelf_app` tiene solo `SELECT/INSERT/UPDATE/DELETE` sobre `bookshelf.*`.
+- La contraseña de `02_usuarios.sql` es un marcador.
+- Los hashes y los ISBN de `03_datos.sql` son de ejemplo.
