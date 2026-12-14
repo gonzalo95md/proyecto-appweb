@@ -46,34 +46,36 @@ wishlist     (id_wishlist, #id_usuario, #id_libro, fecha_alta, prioridad)
 ## 3. Diagrama del modelo relacional
 
 ```mermaid
+%%{init: {'theme':'dark'}}%%
 erDiagram
-    usuario ||--o{ ejemplar : posee
-    libro ||--o{ ejemplar : "es copia de"
-    libro ||--o{ libro_autor : tiene
-    autor ||--o{ libro_autor : participa
-    libro ||--o{ libro_genero : tiene
-    genero ||--o{ libro_genero : clasifica
-    usuario ||--o{ lectura : realiza
-    ejemplar ||--o{ lectura : "se lee en"
-    lectura ||--o| resena : tiene
-    usuario ||--o{ reto : crea
-    usuario ||--o{ usuario_reto : participa
-    reto ||--o{ usuario_reto : tiene
-    usuario ||--o{ amistad : solicita
-    usuario ||--o{ amistad : recibe
-    usuario ||--o{ wishlist : desea
-    libro ||--o{ wishlist : "es deseado"
+    usuario  ||--o{ reto         : "crea"
+    usuario  ||--o{ usuario_reto : "participa"
+    reto     ||--o{ usuario_reto : "tiene"
+    usuario  ||--o{ amistad      : "solicita"
+    usuario  ||--o{ amistad      : "recibe"
+    usuario  ||--o{ wishlist     : "desea"
+    libro    ||--o{ wishlist     : "aparece"
+    usuario  ||--o{ lectura      : "realiza"
+    usuario  ||--o{ ejemplar     : "posee"
+    libro    ||--o{ ejemplar     : "copia"
+    ejemplar ||--o{ lectura      : "se lee"
+    lectura  ||--o| resena       : "genera"
+    libro    ||--o{ libro_autor  : "tiene"
+    autor    ||--o{ libro_autor  : "escribe"
+    libro    ||--o{ libro_genero : "pertenece"
+    genero   ||--o{ libro_genero : "clasifica"
 
-    libro_autor {
-        bigint id_libro_autor PK
-        bigint id_libro FK
-        bigint id_autor FK
-        enum rol
+    usuario {
+        bigint id_usuario PK
+        string nombre_usuario
+        string email
+        datetime fecha_registro
     }
-    libro_genero {
-        bigint id_libro_genero PK
-        bigint id_libro FK
-        bigint id_genero FK
+    reto {
+        bigint id_reto PK
+        bigint id_creador FK
+        string nombre
+        int objetivo
     }
     usuario_reto {
         bigint id_usuario_reto PK
@@ -96,15 +98,31 @@ erDiagram
         date fecha_alta
         int prioridad
     }
-    lectura {
-        bigint id_lectura PK
-        bigint id_usuario FK
-        bigint id_ejemplar FK
-        enum estado
-        date fecha_inicio
-        date fecha_fin
-        int paginas_leidas
-        int puntuacion
+    libro {
+        bigint id_libro PK
+        string titulo
+        string isbn
+        int num_paginas
+    }
+    autor {
+        bigint id_autor PK
+        string nombre
+        string nacionalidad
+    }
+    genero {
+        bigint id_genero PK
+        string nombre
+    }
+    libro_autor {
+        bigint id_libro_autor PK
+        bigint id_libro FK
+        bigint id_autor FK
+        enum rol
+    }
+    libro_genero {
+        bigint id_libro_genero PK
+        bigint id_libro FK
+        bigint id_genero FK
     }
     ejemplar {
         bigint id_ejemplar PK
@@ -115,22 +133,24 @@ erDiagram
         date fecha_adquisicion
         decimal precio
     }
+    lectura {
+        bigint id_lectura PK
+        bigint id_usuario FK
+        bigint id_ejemplar FK
+        enum estado
+        date fecha_inicio
+        date fecha_fin
+        int paginas_leidas
+        int puntuacion
+    }
     resena {
         bigint id_resena PK
         bigint id_lectura FK
-        text texto
+        string titulo
+        string texto
         date fecha_publicacion
     }
-    reto {
-        bigint id_reto PK
-        bigint id_creador FK
-        string nombre
-        int objetivo
-    }
-    usuario { bigint id_usuario PK }
-    libro { bigint id_libro PK }
-    autor { bigint id_autor PK }
-    genero { bigint id_genero PK }
+
 ```
 
 > *Figura 2.* Modelo relacional (resumen de claves; las columnas completas están en el diccionario).
