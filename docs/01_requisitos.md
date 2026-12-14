@@ -49,7 +49,7 @@ Los usuarios pueden marcar libros en su **lista de deseos** (*wishlist*), crear 
 | RN-05 | Una lectura tiene como máximo una reseña. | `UNIQUE` en `resena.id_lectura` |
 | RN-06 | El ISBN, si existe, tiene 13 dígitos y es único. | `UNIQUE` + `CHECK` en `libro` |
 | RN-07 | Nadie puede ser amigo de sí mismo. | `CHECK` en `amistad` |
-| RN-08 | Un usuario no puede repetir la misma solicitud de amistad ni el mismo libro en la wishlist. | PK compuesta |
+| RN-08 | Un usuario no puede repetir la misma solicitud de amistad ni el mismo libro en la wishlist. | `UNIQUE` sobre la pareja de FK |
 | RN-09 | El objetivo de un reto es positivo y su fecha de fin no precede a la de inicio. | `CHECK` en `reto` |
 | RN-10 | Las páginas leídas no pueden superar las del libro. | **Aplicación** (una `CHECK` no puede consultar otra tabla) |
 | RN-11 | Solo se reseñan lecturas *terminadas* o *dejadas*. | **Aplicación** |

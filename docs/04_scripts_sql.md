@@ -17,7 +17,7 @@ El prefijo numérico no es decorativo: la imagen oficial de MariaDB ejecuta los 
 
 - **Motor InnoDB**: obligatorio para claves ajenas y transacciones (el alta de un pedido/lectura tocará varias tablas).
 - **`utf8mb4` / `utf8mb4_unicode_ci`**: acentos, ñ y emojis correctos.
-- **Claves sustitutas** (`INT UNSIGNED AUTO_INCREMENT`) en las entidades; **claves compuestas** en las tablas intermedias.
+- **Una PK propia por tabla** (`BIGINT UNSIGNED AUTO_INCREMENT`), también en las tablas de relación. En estas, la pareja de FK es `UNIQUE` para impedir duplicados.
 - **Restricciones con nombre** (`pk_`, `fk_`, `uq_`, `ck_`): los mensajes de error indican qué regla se ha violado.
 - **`CHECK`** para las reglas de negocio que dependen de una sola fila (RN-01…RN-09, ver [01](01_requisitos.md)).
 - **Índices** adicionales solo donde las consultas lo necesitan: búsqueda por título/autor/año, `lectura(id_usuario, estado)` para filtrar la librería, `lectura(fecha_fin)` para estadísticas.
