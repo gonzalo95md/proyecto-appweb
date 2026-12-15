@@ -13,12 +13,12 @@
 -- público, así que la contraseña real de la entrega no debe subirse a GitHub.
 -- ============================================================================
 
-CREATE USER IF NOT EXISTS 'bookshelf_app'@'%'
+CREATE USER IF NOT EXISTS 'bookshelf-user'@'%'
     IDENTIFIED BY 'CambiaEstaClave_2026!';
 
 GRANT SELECT, INSERT, UPDATE, DELETE
     ON bookshelf.*
-    TO 'bookshelf_app'@'%';
+    TO 'bookshelf-user'@'%';
 
 FLUSH PRIVILEGES;
 
