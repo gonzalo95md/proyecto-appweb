@@ -1,7 +1,8 @@
 -- ============================================================================
 -- BookShelf · 01_crear.sql (DDL)
 -- Gestión de biblioteca personal y comunidad de lectura
--- Motor: MariaDB 10.6+ (probado en 10.11 / 11.x) · InnoDB · utf8mb4
+-- Motor: MariaDB 10.6+ · InnoDB · utf8mb4
+-- Probado en MariaDB 10.11. Imagen del despliegue: 12.3 LTS (pendiente de probar).
 -- ----------------------------------------------------------------------------
 -- Contenido: CREATE DATABASE + 13 tablas con PK, FK, UNIQUE, NOT NULL y CHECK.
 -- Orden de creación: primero las tablas "independientes" y después las que

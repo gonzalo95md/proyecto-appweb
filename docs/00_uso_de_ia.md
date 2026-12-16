@@ -1,24 +1,25 @@
-# 00 · Registro de uso de IA
+# 00 · AI usage log
 
-> El enunciado permite la IA como herramienta (documentación, pruebas de comandos) **siempre que se declare** en el trabajo escrito y en la parte individual. Este registro sirve de base para el apartado 8 del trabajo escrito.
-> **La presentación de Prezi la redacta el grupo, sin IA.**
+> The assignment allows AI as a tool (documentation, command testing) **as long as it is declared** in the written work and in each individual report. This log is the basis for section 8 of the written work.
+> **The Prezi presentation is written by the group, without AI.**
 
-## Reglas del grupo
+## Group rules
 
-1. Todo lo entregado debe poder **explicarse en la defensa** por cualquier miembro, aunque lo haya generado o sugerido una IA.
-2. Cada vez que se use IA para algo que acabe en el repositorio, se añade una fila a la tabla.
-3. Lo que propone la IA se **revisa y se prueba** antes de aceptarlo (los scripts se ejecutan, los diagramas se comparan con el script).
+1. Everything handed in must be **explainable in the defence** by any member, even if an AI generated or suggested it.
+2. Every time AI is used for something that ends up in the repository, add a row to the table.
+3. What the AI proposes is **reviewed and tested** before being accepted (scripts are run, diagrams are compared with the script).
 
-## Registro
+## Log
 
-| Fecha | Herramienta | Para qué | Qué se aceptó / cambió | Quién lo revisó |
-|-------|-------------|----------|------------------------|-----------------|
-| 2026-12-13 | Claude (Anthropic) | Revisión de la idea frente al enunciado; propuesta de modelo de datos (13 tablas) | Se aceptó el modelo; se añadieron `usuario`, `libro_genero`, `usuario_reto`, `amistad`, `wishlist` | _(pendiente)_ |
-| 2026-12-13 | Claude (Anthropic) | Borrador de `01_crear.sql`, `02_usuarios.sql`, `03_datos.sql`; probados en MariaDB 10.11 | _(pendiente de revisión por el grupo)_ | _(pendiente)_ |
-| 2026-12-13 | Claude (Anthropic) | Borrador de la documentación en Markdown (`docs/01`–`04`, README) | _(pendiente de revisión por el grupo)_ | _(pendiente)_ |
+| Date | Tool | What for | What was accepted / changed | Reviewed by |
+|------|------|----------|-----------------------------|-------------|
+| 2026-12-13 | Claude (Anthropic) | Review of the idea against the assignment; data model proposal (13 tables) | Model accepted; `usuario`, `libro_genero`, `usuario_reto`, `amistad` and `wishlist` were added | _(pending)_ |
+| 2026-12-13 | Claude (Anthropic) | Draft of `01_crear.sql`, `02_usuarios.sql`, `03_datos.sql`; tested on MariaDB 10.11 | Group changes: `BIGINT` ids, own PK in every table, year as `SMALLINT`, optional copy fields | _(pending)_ |
+| 2026-12-13 | Claude (Anthropic) | Draft of the Markdown documentation (`docs/01`–`04`, README) | Pending group review | _(pending)_ |
+| 2026-12-16 | Claude (Anthropic) | Review of `compose.yml`, `Dockerfile.mariadb`, `containers.typ`; Apache `web` container (T25); translation of the Markdown to English | Applied after group discussion (see PR); needs a real run with Podman | _(pending)_ |
 
-## Pendiente de hacer por el grupo
+## To do by the group
 
-- Leer y entender cada script y cada decisión de diseño (la defensa pregunta a cualquiera).
-- Poner nombres reales en las columnas «Quién lo revisó».
-- Reflejar este uso en la **parte individual** de cada integrante.
+- Read and understand every script and design decision (the defence asks anyone about anything).
+- Put real names in the "Reviewed by" column.
+- Reflect this AI usage in each member's **individual report**.

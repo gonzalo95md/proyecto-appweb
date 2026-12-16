@@ -9,8 +9,14 @@
 --                         SHOW DATABASES, ni nada sobre otras bases
 --                         (mysql, sys, performance_schema...).
 -- ----------------------------------------------------------------------------
--- IMPORTANTE: la contraseña de este fichero es un MARCADOR. El repositorio es
--- público, así que la contraseña real de la entrega no debe subirse a GitHub.
+-- El usuario se crea AQUÍ (y no con MARIADB_USER en el compose) porque la
+-- imagen de MariaDB daría a ese usuario ALL PRIVILEGES sobre la base.
+-- Su nombre coincide con el usuario del sistema del contenedor (Dockerfile).
+-- Host '%': solo es alcanzable desde la red interna del compose (el puerto
+-- 3306 no se publica).
+-- ----------------------------------------------------------------------------
+-- CONTRASEÑA DE PRÁCTICA: es una clave de demostración declarada como tal en el
+-- trabajo escrito. No reutilizar en ningún entorno real.
 -- ============================================================================
 
 CREATE USER IF NOT EXISTS 'bookshelf-user'@'%'
@@ -23,7 +29,7 @@ GRANT SELECT, INSERT, UPDATE, DELETE
 FLUSH PRIVILEGES;
 
 -- Comprobación (ejecutar como root):
---   SHOW GRANTS FOR 'bookshelf_app'@'%';
+--   SHOW GRANTS FOR 'bookshelf-user'@'%';
 -- Resultado esperado:
---   GRANT USAGE ON *.* TO `bookshelf_app`@`%` IDENTIFIED BY PASSWORD '...'
---   GRANT SELECT, INSERT, UPDATE, DELETE ON `bookshelf`.* TO `bookshelf_app`@`%`
+--   GRANT USAGE ON *.* TO `bookshelf-user`@`%` IDENTIFIED BY PASSWORD '...'
+--   GRANT SELECT, INSERT, UPDATE, DELETE ON `bookshelf`.* TO `bookshelf-user`@`%`

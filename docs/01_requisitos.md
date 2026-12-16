@@ -1,67 +1,67 @@
-# 01 · Análisis de requisitos
+# 01 · Requirements analysis
 
-> **Proyecto:** BookShelf · **Módulos:** Bases de Datos + Sistemas Informáticos (1º DAM/DAW, Accedia Sevilla)
-> **Estado:** borrador v1 · **Apartado del trabajo escrito:** 2
+> **Project:** BookShelf · **Modules:** Databases + Computer Systems (1º DAM/DAW, Accedia Sevilla)
+> **Status:** draft v2 · **Written-work section:** 2
 
-## 1. Descripción del dominio
+## 1. Domain description
 
-**BookShelf** es una aplicación web para gestionar la biblioteca personal de cada lector y compartir su actividad lectora con una comunidad de amigos.
+**BookShelf** is a web application to manage each reader's personal library and share their reading activity with a community of friends.
 
-El punto de partida es el **libro** como obra (título, ISBN, editorial, año, número de páginas), escrito por uno o varios **autores** que pueden tener distintos roles: autor principal, coautor o traductor. Cada libro se clasifica en uno o varios **géneros** (novela, ensayo, fantasía, ciencia ficción, historia…).
+The starting point is the **book** as a work (title, ISBN, publisher, year, number of pages), written by one or more **authors** who can have different roles: main author, co-author or translator. Each book is classified into one or more **genres** (novel, essay, fantasy, science fiction, history…).
 
-Cada usuario posee **ejemplares**: copias concretas de un libro, ya sean físicas (tapa dura, tapa blanda, bolsillo) o digitales (ebook, audiolibro). Del ejemplar interesa cómo llegó a la estantería (comprado, prestado o regalado), su estado de conservación, la fecha de adquisición y el precio pagado.
+Every user owns **copies** (*ejemplares*): concrete copies of a book, either physical (hardcover, paperback, pocket) or digital (ebook, audiobook). For a copy we care about how it reached the shelf (bought, borrowed or gifted), its condition, the acquisition date and the price paid.
 
-Sobre los ejemplares el usuario registra **lecturas**: cuándo empezó, cuándo terminó, cuántas páginas lleva, en qué estado está (pendiente, leyendo, terminada o dejada) y qué puntuación (1-5) le da al terminarla. Una lectura terminada puede acompañarse de una **reseña** con texto libre. Un mismo ejemplar puede leerse varias veces, y también puede leerlo otro usuario al que se le haya prestado.
+On those copies the user records **readings** (*lecturas*): when they started, when they finished, how many pages they have read, the status (pending, reading, finished or abandoned) and the score (1-5) given at the end. A finished reading can come with a **review** (*reseña*) in free text. The same copy can be read several times, and it can also be read by another user to whom it has been lent.
 
-Los usuarios pueden marcar libros en su **lista de deseos** (*wishlist*), crear y unirse a **retos de lectura** ("12 libros en 2026", "5.000 páginas") y establecer **amistades** con otros usuarios para ver qué están leyendo y qué reseñas publican. Por último, la aplicación calcula **estadísticas** (libros por año, páginas totales, nota media, distribución por género).
+Users can add books to their **wishlist**, create and join **reading challenges** ("12 books in 2026", "5,000 pages") and become **friends** with other users to see what they are reading and which reviews they publish. Finally, the application computes **statistics** (books per year, total pages, average score, distribution by genre).
 
-**Alcance fuera del proyecto:** autenticación real, subida de portadas, recomendaciones automáticas e integración con APIs externas de ISBN. La base de datos guarda lo necesario para que la aplicación los implemente, pero no se desarrollan en esta entrega.
+**Out of scope:** real authentication, cover uploads, automatic recommendations and integration with external ISBN APIs. The database stores what is needed for the application to implement them, but they are not developed in this delivery.
 
-## 2. Requisitos funcionales
+## 2. Functional requirements
 
-| ID | Requisito | Entidades implicadas |
-|----|-----------|----------------------|
-| **RF-01** | Registrar un libro por ISBN o manualmente (el ISBN es opcional). | `libro` |
-| **RF-02** | Asociar uno o varios autores a un libro indicando su rol (autor principal, coautor, traductor). | `libro_autor`, `autor` |
-| **RF-03** | Clasificar un libro en uno o varios géneros. | `libro_genero`, `genero` |
-| **RF-04** | Registrar un ejemplar nuevo (comprado, prestado o regalado) con formato, estado, fecha y precio. | `ejemplar` |
-| **RF-05** | Marcar un libro como «leyendo» y actualizar el seguimiento de páginas leídas. | `lectura` |
-| **RF-06** | Completar una lectura con fecha de fin y puntuación (1-5). | `lectura` |
-| **RF-07** | Escribir una reseña sobre una lectura. | `resena` |
-| **RF-08** | Ver estadísticas: libros leídos al año, páginas totales, media de puntuación y distribución por género. | `lectura`, `libro`, `libro_genero` |
-| **RF-09** | Crear un reto de lectura y unirse a él (con objetivo opcional personalizado); consultar el progreso. | `reto`, `usuario_reto` |
-| **RF-10** | Buscar libros por autor, género o año de publicación. | `libro`, `autor`, `genero` |
-| **RF-11** | Filtrar la librería personal por estado (pendiente / leyendo / terminada / dejada). | `lectura` |
-| **RF-12** | Ver qué están leyendo los amigos. | `amistad`, `lectura` |
-| **RF-13** | Consultar los libros sin leer comprados hace más de 1 año. | `ejemplar`, `lectura` |
-| **RF-14** | Enviar, aceptar o rechazar solicitudes de amistad. | `amistad` |
-| **RF-15** | Gestionar la lista de deseos (añadir y quitar libros, con prioridad). | `wishlist` |
-| **RF-16** | Registrar usuarios con nombre de usuario y email únicos. | `usuario` |
+| ID | Requirement | Tables involved |
+|----|-------------|-----------------|
+| **RF-01** | Register a book by ISBN or manually (the ISBN is optional). | `libro` |
+| **RF-02** | Link one or more authors to a book, with their role (main author, co-author, translator). | `libro_autor`, `autor` |
+| **RF-03** | Classify a book into one or more genres. | `libro_genero`, `genero` |
+| **RF-04** | Register a new copy (bought, borrowed or gifted) with format, condition, date and price. | `ejemplar` |
+| **RF-05** | Mark a book as "reading" and update the pages-read tracking. | `lectura` |
+| **RF-06** | Complete a reading with an end date and a score (1-5). | `lectura` |
+| **RF-07** | Write a review about a reading. | `resena` |
+| **RF-08** | View statistics: books read per year, total pages, average score and distribution by genre. | `lectura`, `libro`, `libro_genero` |
+| **RF-09** | Create a reading challenge and join it (with an optional personal goal); check progress. | `reto`, `usuario_reto` |
+| **RF-10** | Search books by author, genre or publication year. | `libro`, `autor`, `genero` |
+| **RF-11** | Filter the personal library by status (pending / reading / finished / abandoned). | `lectura` |
+| **RF-12** | See what friends are reading. | `amistad`, `lectura` |
+| **RF-13** | List unread books bought more than 1 year ago. | `ejemplar`, `lectura` |
+| **RF-14** | Send, accept or reject friend requests. | `amistad` |
+| **RF-15** | Manage the wishlist (add and remove books, with priority). | `wishlist` |
+| **RF-16** | Register users with a unique username and email. | `usuario` |
 
-## 3. Reglas de negocio
+## 3. Business rules
 
-| ID | Regla | Cómo se garantiza |
-|----|-------|-------------------|
-| RN-01 | La puntuación de una lectura está entre 1 y 5. | `CHECK` en `lectura` |
-| RN-02 | Una lectura *terminada* debe tener fecha de inicio, fecha de fin y puntuación. | `CHECK` en `lectura` |
-| RN-03 | La fecha de fin no puede ser anterior a la de inicio. | `CHECK` en `lectura` |
-| RN-04 | Una lectura *pendiente* tiene 0 páginas leídas. | `CHECK` en `lectura` |
-| RN-05 | Una lectura tiene como máximo una reseña. | `UNIQUE` en `resena.id_lectura` |
-| RN-06 | El ISBN, si existe, tiene 13 dígitos y es único. | `UNIQUE` + `CHECK` en `libro` |
-| RN-07 | Nadie puede ser amigo de sí mismo. | `CHECK` en `amistad` |
-| RN-08 | Un usuario no puede repetir la misma solicitud de amistad ni el mismo libro en la wishlist. | `UNIQUE` sobre la pareja de FK |
-| RN-09 | El objetivo de un reto es positivo y su fecha de fin no precede a la de inicio. | `CHECK` en `reto` |
-| RN-10 | Las páginas leídas no pueden superar las del libro. | **Aplicación** (una `CHECK` no puede consultar otra tabla) |
-| RN-11 | Solo se reseñan lecturas *terminadas* o *dejadas*. | **Aplicación** |
-| RN-12 | El progreso de un reto se calcula, no se almacena. | Consulta sobre `lectura` |
+| ID | Rule | How it is enforced |
+|----|------|--------------------|
+| RN-01 | The score of a reading is between 1 and 5. | `CHECK` on `lectura` |
+| RN-02 | A *finished* reading must have a start date, an end date and a score. | `CHECK` on `lectura` |
+| RN-03 | The end date cannot be earlier than the start date. | `CHECK` on `lectura` |
+| RN-04 | A *pending* reading has 0 pages read and no dates. | `CHECK` on `lectura` |
+| RN-05 | A reading has at most one review. | `UNIQUE` on `resena.id_lectura` |
+| RN-06 | The ISBN, if present, has the right format and is unique. | `UNIQUE` + `CHECK` on `libro` |
+| RN-07 | Nobody can be their own friend. | `CHECK` on `amistad` |
+| RN-08 | A user cannot repeat the same friend request or the same book in the wishlist. | `UNIQUE` on the FK pair |
+| RN-09 | A challenge goal is positive and its end date is not before its start date. | `CHECK` on `reto` |
+| RN-10 | Pages read cannot exceed the pages of the book. | **Application** (a `CHECK` cannot query another table) |
+| RN-11 | Only *finished* or *abandoned* readings get reviewed. | **Application** |
+| RN-12 | Challenge progress is computed, not stored. | Query over `lectura` |
 
-## 4. Requisitos no funcionales (resumen)
+## 4. Non-functional requirements (summary)
 
-- La base de datos corre en un contenedor **MariaDB** desplegable con un solo comando.
-- El usuario de aplicación solo puede hacer `SELECT/INSERT/UPDATE/DELETE` sobre `bookshelf`.
-- Las contraseñas de usuario se guardan como *hash*, nunca en claro.
-- Juego de caracteres `utf8mb4` para soportar acentos y símbolos.
+- The database runs in a **MariaDB** container that can be deployed with a single command.
+- The application user can only do `SELECT/INSERT/UPDATE/DELETE` on `bookshelf`.
+- User passwords are stored as a *hash*, never in plain text.
+- `utf8mb4` character set to support accents and symbols.
 
-## 5. Trazabilidad
+## 5. Traceability
 
-Cada requisito se refleja en tablas concretas (tercera columna de la sección 2). En `04_consultas.sql` (parte opcional) se enlazará cada consulta con su `RF-xx` y con la pantalla del mock correspondiente.
+Each requirement maps to specific tables (third column of section 2). In `04_consultas.sql` (optional part) every query will be linked to its `RF-xx` and to the matching mock screen.
