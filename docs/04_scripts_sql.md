@@ -1,35 +1,35 @@
-# 04 · Scripts SQL
+# 04 · SQL scripts
 
-> **Apartado del trabajo escrito:** 4 · **Carpeta:** [`sql/`](../sql/)
-> Los tres scripts se han probado en **MariaDB 10.11** sobre una instalación limpia, ejecutándolos en orden.
+> **Written-work section:** 4 · **Folder:** [`sql/`](../sql/)
+> The three scripts were tested on **MariaDB 10.11** on a clean installation, running them in order. The deployment image is **MariaDB 12.3 LTS**; the scripts still have to be run against it once on the target machine (see section 4).
 
-| Script | Tipo | Qué hace |
-|--------|------|----------|
-| [`01_crear.sql`](../sql/01_crear.sql) | DDL | Crea la base `bookshelf` y las 13 tablas con sus restricciones. |
-| [`02_usuarios.sql`](../sql/02_usuarios.sql) | DCL | Crea el usuario `bookshelf_app` con permisos limitados a `bookshelf`. |
-| [`03_datos.sql`](../sql/03_datos.sql) | DML | Inserta los datos de prueba. |
+| Script | Type | What it does |
+|--------|------|--------------|
+| [`01_crear.sql`](../sql/01_crear.sql) | DDL | Creates the `bookshelf` database and the 13 tables with their constraints. |
+| [`02_usuarios.sql`](../sql/02_usuarios.sql) | DCL | Creates the `bookshelf-user` user with permissions limited to `bookshelf`. |
+| [`03_datos.sql`](../sql/03_datos.sql) | DML | Inserts the test data. |
 
-El prefijo numérico no es decorativo: la imagen oficial de MariaDB ejecuta los `.sql` de `/docker-entrypoint-initdb.d/` **por orden alfabético**, y cada script depende del anterior (no se pueden dar permisos sobre tablas inexistentes ni insertar en ellas).
+The numeric prefix is not decorative: the official MariaDB image runs the `.sql` files in `/docker-entrypoint-initdb.d/` **in alphabetical order**, and each script depends on the previous one (you cannot grant permissions on tables that do not exist, nor insert into them).
 
 ## 1. `01_crear.sql`
 
-**Decisiones principales**
+**Main decisions**
 
-- **Motor InnoDB**: obligatorio para claves ajenas y transacciones (el alta de un pedido/lectura tocará varias tablas).
-- **`utf8mb4` / `utf8mb4_unicode_ci`**: acentos, ñ y emojis correctos.
-- **Una PK propia por tabla** (`BIGINT UNSIGNED AUTO_INCREMENT`), también en las tablas de relación. En estas, la pareja de FK es `UNIQUE` para impedir duplicados.
-- **Restricciones con nombre** (`pk_`, `fk_`, `uq_`, `ck_`): los mensajes de error indican qué regla se ha violado.
-- **`CHECK`** para las reglas de negocio que dependen de una sola fila (RN-01…RN-09, ver [01](01_requisitos.md)).
-- **Índices** adicionales solo donde las consultas lo necesitan: búsqueda por título/autor/año, `lectura(id_usuario, estado)` para filtrar la librería, `lectura(fecha_fin)` para estadísticas.
-- **Valores por defecto** con `DEFAULT (CURRENT_DATE)` (sintaxis MariaDB ≥ 10.2).
+- **InnoDB engine**: required for foreign keys and transactions (signing up a reading together with its review will touch several tables).
+- **`utf8mb4` / `utf8mb4_unicode_ci`**: correct accents, ñ and emojis.
+- **One PK per table** (`BIGINT UNSIGNED AUTO_INCREMENT`), junction tables included. In those, the FK pair is `UNIQUE` to prevent duplicates.
+- **Named constraints** (`pk_`, `fk_`, `uq_`, `ck_`): error messages tell which rule was violated.
+- **`CHECK`** for business rules that depend on a single row (RN-01…RN-09, see [01](01_requisitos.md)).
+- **Extra indexes** only where queries need them: search by title/author/year, `lectura(id_usuario, estado)` to filter the library, `lectura(fecha_fin)` for statistics.
+- **Default values** with `DEFAULT (CURRENT_DATE)` (MariaDB ≥ 10.2 syntax).
 
-**Fragmento representativo** (tabla `lectura`, la más rica en reglas):
+**Representative fragment** (`lectura` table, the richest in rules):
 
 ```sql
 CREATE TABLE lectura (
-    id_lectura      INT UNSIGNED       NOT NULL AUTO_INCREMENT,
-    id_usuario      INT UNSIGNED       NOT NULL,
-    id_ejemplar     INT UNSIGNED       NOT NULL,
+    id_lectura      BIGINT UNSIGNED    NOT NULL AUTO_INCREMENT,
+    id_usuario      BIGINT UNSIGNED    NOT NULL,
+    id_ejemplar     BIGINT UNSIGNED    NOT NULL,
     estado          ENUM('pendiente','leyendo','terminada','dejada') NOT NULL DEFAULT 'pendiente',
     fecha_inicio    DATE               NULL,
     fecha_fin       DATE               NULL,
@@ -39,54 +39,53 @@ CREATE TABLE lectura (
     CONSTRAINT ck_lec_puntuacion CHECK (puntuacion BETWEEN 1 AND 5),
     CONSTRAINT ck_lec_terminada  CHECK (estado <> 'terminada' OR
         (fecha_inicio IS NOT NULL AND fecha_fin IS NOT NULL AND puntuacion IS NOT NULL)),
-    -- ... FK, resto de CHECK e índices en el script
+    -- ... FKs, remaining CHECKs and indexes in the script
 );
 ```
 
-**Incidencia resuelta:** MariaDB rechazó `CHECK (id_solicitante <> id_destinatario)` en `amistad` (error 1901) porque esas columnas tenían `ON UPDATE CASCADE`. Se cambió a `ON UPDATE RESTRICT`, sin efecto real, ya que los identificadores no se modifican.
+**Issue solved:** MariaDB rejected `CHECK (id_solicitante <> id_destinatario)` in `amistad` (error 1901) because those columns had `ON UPDATE CASCADE`. It was changed to `ON UPDATE RESTRICT`, with no real effect since identifiers are never modified.
 
 ## 2. `02_usuarios.sql`
 
 ```sql
-CREATE USER IF NOT EXISTS 'bookshelf_app'@'%' IDENTIFIED BY '<contraseña>';
-GRANT SELECT, INSERT, UPDATE, DELETE ON bookshelf.* TO 'bookshelf_app'@'%';
+CREATE USER IF NOT EXISTS 'bookshelf-user'@'%' IDENTIFIED BY '<practice password>';
+GRANT SELECT, INSERT, UPDATE, DELETE ON bookshelf.* TO 'bookshelf-user'@'%';
 FLUSH PRIVILEGES;
 ```
 
-### ¿Por qué esos permisos y no otros?
+### Why these permissions and not others?
 
-| Permiso | ¿Concedido? | Justificación |
-|---------|:-----------:|---------------|
-| `SELECT`, `INSERT`, `UPDATE`, `DELETE` | Sí | Es todo lo que necesita una aplicación para operar con los datos (principio de **mínimo privilegio**). |
-| `CREATE`, `DROP`, `ALTER`, `INDEX` | No | Cambiar la estructura es tarea de quien despliega, no de la app. Una inyección SQL no podrá borrar tablas. |
-| `GRANT OPTION` | No | El usuario no puede dar permisos a otros. |
-| `SHOW DATABASES` | No | No debe ver otras bases del servidor. |
-| Acceso a `mysql.*`, `sys.*`, `performance_schema.*` | No | Contienen cuentas y datos internos del sistema. |
-| `ON *.*` | No | Los permisos se limitan a `bookshelf.*`. |
+| Permission | Granted? | Justification |
+|------------|:--------:|---------------|
+| `SELECT`, `INSERT`, `UPDATE`, `DELETE` | Yes | It is all an application needs to work with the data (**least privilege** principle). |
+| `CREATE`, `DROP`, `ALTER`, `INDEX` | No | Changing the structure is the job of whoever deploys, not of the app. An SQL injection could not drop tables. |
+| `GRANT OPTION` | No | The user cannot give permissions to others. |
+| `SHOW DATABASES` | No | It must not see other databases on the server. |
+| Access to `mysql.*`, `sys.*`, `performance_schema.*` | No | They contain internal accounts and data. |
+| `ON *.*` | No | Permissions are limited to `bookshelf.*`. |
 
-### Comprobaciones realizadas
+### Checks performed
 
-| Prueba (como `bookshelf_app`) | Resultado |
-|-------------------------------|-----------|
-| `SELECT COUNT(*) FROM bookshelf.libro` | ✅ Funciona |
+| Test (as `bookshelf-user`) | Result |
+|----------------------------|--------|
+| `SELECT COUNT(*) FROM bookshelf.libro` | ✅ Works |
 | `DROP TABLE bookshelf.wishlist` | ❌ `ERROR 1142: DROP command denied` |
 | `CREATE DATABASE x` | ❌ `ERROR 1044: Access denied for user ... to database 'x'` |
-| `SELECT * FROM mysql.user` | ❌ `ERROR 1142: SELECT command denied` |
-| `SHOW DATABASES` | Solo `bookshelf` e `information_schema` |
+| `SHOW DATABASES` | Only `bookshelf` and `information_schema` |
 
-### Puntos a tener en cuenta para el despliegue (Sistemas Informáticos)
+### Deployment decisions (Computer Systems)
 
-1. **`information_schema` siempre es visible** para cualquier usuario de MariaDB; no se puede revocar. En phpMyAdmin se puede ocultar con la directiva `hide_db` en su configuración. Esto debe resolverse en el `compose.yml`.
-2. **No usar** las variables `MARIADB_USER` / `MARIADB_PASSWORD` / `MARIADB_DATABASE` de la imagen para crear este usuario: la imagen le concedería `ALL PRIVILEGES` sobre la base. Por eso el usuario se crea con este script.
-3. **El usuario también debe existir en el sistema operativo del contenedor `db`** (requisito del enunciado). Es una cuenta independiente (la gestiona `/etc/passwd`, no MariaDB) y se creará en la parte de despliegue.
-4. **La contraseña del script es un marcador.** El repositorio de GitHub es público: la contraseña real no debe subirse (usar un `.env` en `.gitignore` y comentarlo en la defensa).
-5. Alternativa para pasar la contraseña desde el entorno: generar el `.sql` en el arranque con `envsubst`, o crear el usuario con un script `.sh` en `docker-entrypoint-initdb.d/`. A decidir en el despliegue.
+1. **The user is created here, not with `MARIADB_USER`.** The official image would grant that user `ALL PRIVILEGES` on the database, and the assignment only allows CRUD. Therefore `compose.yml` does not define `MARIADB_USER` / `MARIADB_PASSWORD`.
+2. **`root` cannot be used from phpMyAdmin.** `MARIADB_ROOT_HOST=localhost` restricts root to the local socket inside the `mariadb` container, so the only account that can log in through phpMyAdmin is `bookshelf-user`. The application user keeps host `%` because phpMyAdmin connects from another container; this is safe because port 3306 is not published.
+3. **`information_schema` is always visible** to any MariaDB user and cannot be revoked. phpMyAdmin hides it (and the other system databases) with `hide_db` in `docker/phpmyadmin/config.user.inc.php`. This is cosmetic: the real protection is the `GRANT`s above.
+4. **The user also exists in the operating system of the `mariadb` container** (assignment requirement). It is a separate account managed by `/etc/passwd`, not by MariaDB, created in `docker/Dockerfile.mariadb`.
+5. **The password in the script is a practice password**, declared as such in the written work. The repository is public, so no real password may be committed. `MARIADB_ROOT_PASSWORD` is the only secret and lives in `.env` (git-ignored).
 
 ## 3. `03_datos.sql`
 
-### Volumen
+### Volume
 
-| Tabla | Filas | Tabla | Filas |
+| Table | Rows | Table | Rows |
 |-------|:----:|-------|:----:|
 | `usuario` | 10 | `libro_autor` | 18 |
 | `autor` | 14 | `libro_genero` | 29 |
@@ -97,25 +96,25 @@ FLUSH PRIVILEGES;
 | `resena` | 13 | | |
 | `reto` | 10 | | |
 
-El enunciado exige ≥ 10 filas por tabla principal: se cumple en las 8 tablas principales.
+The assignment requires ≥ 10 rows per main table: met in all 8 main tables.
 
-### Criterios de los datos
+### Criteria for the data
 
-- **Fecha de referencia:** diciembre de 2026 (fecha actual del proyecto). Hay retos activos (ids 1, 2, 6, 7, 9, 10) y terminados.
-- **Todos los estados de lectura**: 19 terminadas, 5 leyendo, 1 dejada, 2 pendientes.
-- **Todos los roles de autoría**: autor principal, coautor (*Buenos presagios*) y traductor (*Dune*).
-- **Un libro sin ISBN** (id 12) para ejemplificar el alta manual.
-- **Casos especiales** para probar la lógica: relecturas (lecturas 24-27, ejemplares ya leídos); préstamo (la lectura 11 la hace `marta_libros` sobre un ejemplar de `carlos_r`); estados de amistad pendiente/rechazada; una reseña no pública.
-- **Libros sin leer comprados hace más de 1 año** (RF-13): ejemplares 4, 13 y 20.
-- **Los retos tienen progreso real**: por ejemplo, en «12 libros en 2026» (reto 1), `lucia_lee` lleva 2 terminados, `carlos_r` y `marta_libros` 1 cada uno.
-- Los **ISBN son de ejemplo** (13 dígitos válidos en formato, no reales) y los **hashes** de contraseña son ficticios.
+- **Reference date:** December 2026 (current project date). There are active challenges (ids 1, 2, 6, 7, 9, 10) and finished ones.
+- **All reading statuses**: 19 finished, 5 reading, 1 abandoned, 2 pending.
+- **All authorship roles**: main author, co-author (*Buenos presagios*) and translator (*Dune*).
+- **A book without ISBN** (id 12) to show manual entry.
+- **Special cases** to exercise the logic: re-readings (readings 24-27, already-read copies); a loan (reading 11 is done by `marta_libros` on a copy owned by `carlos_r`); pending/rejected friendships; a non-public review.
+- **Unread books bought more than 1 year ago** (RF-13): copies 4, 13 and 20.
+- **Challenges have real progress**: for example, in "12 books in 2026" (challenge 1), `lucia_lee` has 2 finished, `carlos_r` and `marta_libros` 1 each.
+- **ISBNs are samples** (valid 13-digit format, not real) and password **hashes** are fake.
 
-### Consultas de verificación (sanity checks)
+### Verification queries (sanity checks)
 
-Resultados contra los datos cargados. No son el catálogo del `04_consultas.sql` opcional, que se hará aparte.
+Results against the loaded data. They are not the catalogue of the optional `04_consultas.sql`, which will be done separately.
 
 ```sql
--- RF-13 · Libros sin leer comprados hace más de 1 año
+-- RF-13 · Unread books bought more than 1 year ago
 SELECT e.id_ejemplar, u.nombre_usuario, l.titulo, e.fecha_adquisicion
 FROM ejemplar e
 JOIN libro l   USING (id_libro)
@@ -124,9 +123,9 @@ WHERE e.fecha_adquisicion < DATE_SUB(CURDATE(), INTERVAL 1 YEAR)
   AND NOT EXISTS (SELECT 1 FROM lectura le
                   WHERE le.id_ejemplar = e.id_ejemplar
                     AND le.estado IN ('leyendo','terminada'));
--- → ejemplares 4 (Fundación), 13 (Buenos presagios) y 20 (El camino de los reyes)
+-- → copies 4 (Fundación), 13 (Buenos presagios) and 20 (El camino de los reyes)
 
--- RF-09 · Progreso en el reto 1 (libros terminados dentro de sus fechas)
+-- RF-09 · Progress in challenge 1 (books finished within its dates)
 SELECT ur.id_usuario,
        COALESCE(ur.objetivo_personal, r.objetivo) AS objetivo,
        COUNT(le.id_lectura) AS leidos
@@ -137,29 +136,32 @@ LEFT JOIN lectura le ON le.id_usuario = ur.id_usuario
                     AND le.fecha_fin BETWEEN r.fecha_inicio AND r.fecha_fin
 WHERE ur.id_reto = 1
 GROUP BY ur.id_usuario, objetivo;
--- → usuario 1: 2 de 12 · usuario 2: 1 de 8 · usuario 3: 1 de 12
+-- → user 1: 2 of 12 · user 2: 1 of 8 · user 3: 1 of 12
 
--- RF-08 · Nota media por género
+-- RF-08 · Average score per genre
 SELECT g.nombre, COUNT(*) AS lecturas, ROUND(AVG(le.puntuacion), 2) AS media
 FROM lectura le
-JOIN ejemplar e     USING (id_ejemplar)
+JOIN ejemplar e      USING (id_ejemplar)
 JOIN libro_genero lg USING (id_libro)
-JOIN genero g       USING (id_genero)
+JOIN genero g        USING (id_genero)
 WHERE le.estado = 'terminada'
 GROUP BY g.id_genero
 ORDER BY media DESC;
 ```
 
-### Pruebas de restricciones (deben fallar)
+### Constraint tests (must fail)
 
-| Intento | Regla | Resultado |
-|---------|-------|-----------|
-| `UPDATE lectura SET puntuacion = 9 ...` | RN-01 | ❌ rechazado |
-| `INSERT INTO amistad VALUES (1, 1, ...)` | RN-07 | ❌ rechazado |
-| `INSERT INTO lectura (..., estado) VALUES (1, 1, 'terminada')` | RN-02 | ❌ rechazado |
-| Segunda reseña para la lectura 1 | RN-05 | ❌ rechazado |
+| Attempt | Rule | Result |
+|---------|------|--------|
+| `UPDATE lectura SET puntuacion = 9 ...` | RN-01 | ❌ rejected |
+| `INSERT INTO amistad VALUES (1, 1, ...)` | RN-07 | ❌ rejected |
+| `INSERT INTO lectura (..., estado) VALUES (1, 1, 'terminada')` | RN-02 | ❌ rejected |
+| Second review for reading 1 | RN-05 | ❌ rejected |
+| Same book twice in a user's wishlist | RN-08 | ❌ rejected (`UNIQUE`) |
 
-## 4. Cómo ejecutarlos manualmente
+## 4. How they are run
+
+### Manually
 
 ```bash
 mariadb -u root -p < sql/01_crear.sql
@@ -167,4 +169,15 @@ mariadb -u root -p < sql/02_usuarios.sql
 mariadb -u root -p < sql/03_datos.sql
 ```
 
-En el despliegue final se montarán en `/docker-entrypoint-initdb.d/` y se ejecutarán solos en el primer arranque del contenedor (**solo si el volumen de datos está vacío**; para reiniciar de cero: `podman compose down -v`).
+### In the container stack
+
+`docker/compose.yml` mounts the three files, **one by one**, into `/docker-entrypoint-initdb.d/` (read-only). Two consequences:
+
+- They run **only on the first start**, when the data volume is empty. To start from scratch: `podman compose down -v`.
+- They are mounted individually, not the whole `sql/` folder, so that the optional `04_consultas.sql` (which contains `INSERT/UPDATE/DELETE` examples) is never executed at startup.
+
+The files must be readable by the container (`chmod 644`): the image drops privileges to the `mysql` user before reading them.
+
+### Pending check on MariaDB 12.3
+
+The scripts were not run on 12.3 yet. Release notes mention that `innodb_snapshot_isolation` is now ON by default; it should not affect these scripts, but after the first `podman compose up -d` check the log (`podman logs mariadb`) for errors, and that phpMyAdmin shows 13 tables and the expected row counts. Then update the first note of this document.
